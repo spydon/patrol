@@ -87,9 +87,11 @@ jobs:
           # Both runs happen here: the emulator only exists for the duration of
           # this step.
           script: |
-            nohup sh -c 'while true; do date; adb devices; free -m | head -2; pgrep -af qemu | cut -c1-80; sleep 3; done' > /tmp/mon.log 2>&1 &
+            nohup sh -c 'while true; do date; adb devices; free -m | head -2; pgrep -af qemu-system | cut -c1-60; sleep 3; done' > /tmp/mon.log 2>&1 &
             patrol test --target patrol_test/at_finder_test.dart --verbose || echo PATROL_FAILED
-            tail -120 /tmp/mon.log
+            grep -n qemu-system /tmp/mon.log | tail -3 ; grep -c qemu-system /tmp/mon.log ; awk '/qemu-system/{last=NR} END{print last}' /tmp/mon.log
+            ls -la /tmp/android-runner/ || true
+            tail -60 /tmp/mon.log
             sudo dmesg | grep -iE "oom|killed|qemu" | tail -20 || true
             adb devices
 
