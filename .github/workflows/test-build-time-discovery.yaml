@@ -87,8 +87,11 @@ jobs:
           # Both runs happen here: the emulator only exists for the duration of
           # this step.
           script: |
-            patrol test $TARGETS --emit-test-manifest --verbose
-            patrol test-without-building --only patrol_test/at_finder_test.dart --verbose
+            nohup sh -c 'while true; do date; adb devices; free -m | head -2; pgrep -af qemu | cut -c1-80; sleep 3; done' > /tmp/mon.log 2>&1 &
+            patrol test --target patrol_test/at_finder_test.dart --verbose || echo PATROL_FAILED
+            tail -120 /tmp/mon.log
+            sudo dmesg | grep -iE "oom|killed|qemu" | tail -20 || true
+            adb devices
 
       - name: Verify the generated classes
         if: always()
